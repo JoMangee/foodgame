@@ -5,6 +5,9 @@ header('Content-Type: text/html; charset=utf-8');
 $allowed = [
     'bbb.mesh.net.nz',
     'tinypeople.mesh.net.nz',
+    'cd.tinypeople.mesh.net.nz',
+    'ps.tinypeople.mesh.net.nz',
+    'api.wswr.jkent.tech'
 ];
 
 $url    = $_GET['url'] ?? '';
