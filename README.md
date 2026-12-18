@@ -24,6 +24,25 @@ The root `cpanel.yml` deployment task copies `foodgame/*` to `/home2/meshnet/bbb
 
 The API client is deliberately pinned to the HTTPS API URL `https://bbb.mesh.net.nz/foodgame/api.php`; it will not construct or fetch a plain-HTTP URL.
 
+## JSON fetch wrapper
+
+`fetch.php` wraps an allowed HTTPS endpoint's response in HTML for scraper-based clients. Existing `GET ?url=...` links still work, but query strings in those links can be logged; do not put credentials in them.
+
+For upstream query parameters, send an HTTPS form POST with the query-free target in `url` and each parameter in `params[name]`. The wrapper URL contains no credentials, and the wrapper constructs the upstream query string and omits it from the displayed source:
+
+```sh
+curl -sS 'https://bbb.mesh.net.nz/foodgame/fetch.php' \
+  --data-urlencode 'url=https://cd.tinypeople.mesh.net.nz/v1/events/today' \
+  --data-urlencode 'params[action]=YOUR_ACTION' \
+  --data-urlencode 'params[key_id]=YOUR_KEY_ID' \
+  --data-urlencode 'params[digest]=YOUR_DIGEST'
+```
+
+Replace the placeholders privately; never commit or share the credentials. Use a client that supports POST form fields; a GET-only scraper cannot use this credential-safe interface. The upstream request itself still contains the query parameters, which the upstream service or its infrastructure may log. The wrapper returns the upstream response in its HTML, so treat that response as sensitive too.
+
+The target host must be on the existing allowlist. POST targets cannot contain a query string or URL userinfo; parameter values must be scalar form fields.
+The deployment version is exposed in the `X-Fetch-Wrapper-Version` response header and on successful fetch result pages; this revision reports `MESHDEV-148-1`. Check the header even on an error response to verify the deployed revision.
+
 ## Token setup
 
 Every API request requires the `key` query parameter. A missing or incorrect key returns HTTP 401 and {"ok":false,"opt":"unauthorized"}`. The API uses `hash_equals` for constant-time comparison.
