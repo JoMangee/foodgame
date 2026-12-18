@@ -41,7 +41,7 @@ curl -sS 'https://bbb.mesh.net.nz/foodgame/fetch.php' \
 Replace the placeholders privately; never commit or share the credentials. Use a client that supports POST form fields; a GET-only scraper cannot use this credential-safe interface. The upstream request itself still contains the query parameters, which the upstream service or its infrastructure may log. The wrapper returns the upstream response in its HTML, so treat that response as sensitive too.
 
 The target host must be on the existing allowlist. POST targets cannot contain a query string or URL userinfo; parameter values must be scalar form fields.
-The deployment version is exposed in the `X-Fetch-Wrapper-Version` response header and on successful fetch result pages; this revision reports `MESHDEV-148-2`. Check the header even on an error response to verify the deployed revision. The response is HTML, not raw JSON; extract and HTML-decode the single `<pre>` element to obtain the upstream body.
+The deployment version is exposed in the `X-Fetch-Wrapper-Version` response header and on fetch result pages; this revision reports `MESHDEV-148-3`. Check the header even on an error response to verify the deployed revision. The wrapper returns HTTP 200 for its own validation errors, upstream HTTP errors and cURL failures: check for a `fetch error` page, the upstream status, and cURL diagnostics rather than relying on the wrapper's HTTP status. An upstream status of 0 means no HTTP response was received. The response is HTML, not raw JSON; extract and HTML-decode the single `<pre>` element to obtain the upstream body or cURL error. The connection timeout is 5 seconds and the overall timeout is 20 seconds.
 
 ## Token setup
 

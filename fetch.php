@@ -1,6 +1,7 @@
 <?php
 // fetch.php - HTML wrapper so scraper-based fetchers can read JSON endpoints
-$version = 'MESHDEV-148-2';
+$version = 'MESHDEV-148-3';
+http_response_code(200);
 header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Fetch-Wrapper-Version: ' . $version);
@@ -26,14 +27,12 @@ if (!in_array($method, ['GET', 'POST'], true)
     || !is_array($params)
     || $method === 'POST' && (isset($parts['query']) || isset($parts['user']) || isset($parts['pass']))
 ) {
-    http_response_code(400);
     echo '<!doctype html><html><head><title>fetch error</title></head><body><h1>fetch error</h1><p>invalid or disallowed url</p></body></html>';
     exit;
 }
 
 foreach ($params as $value) {
     if (!is_string($value)) {
-        http_response_code(400);
         echo '<!doctype html><html><head><title>fetch error</title></head><body><h1>fetch error</h1><p>invalid parameters</p></body></html>';
         exit;
     }
@@ -49,6 +48,7 @@ if ($method === 'POST') {
 $ch = curl_init($url);
 curl_setopt_array($ch, [
     CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_CONNECTTIMEOUT => 5,
     CURLOPT_TIMEOUT        => 20,
     CURLOPT_FOLLOWLOCATION => false,
     CURLOPT_SSL_VERIFYPEER => true,
@@ -57,11 +57,17 @@ curl_setopt_array($ch, [
 $body = curl_exec($ch);
 $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 if ($body === false) {
-    error_log('fetch.php: upstream request failed (curl error ' . curl_errno($ch) . ')');
+    $errno = curl_errno($ch);
+    $error = str_replace($url, $source, curl_error($ch));
+    $query = parse_url($url, PHP_URL_QUERY);
+    if (is_string($query) && $query !== '') {
+        $error = str_replace($query, '[redacted]', $error);
+    }
+    error_log('fetch.php: upstream request failed (curl error ' . $errno . ')');
+    $body = 'curl error ' . $errno . ': ' . $error;
 }
-$payload = htmlspecialchars($body !== false ? $body : 'curl error: upstream request failed', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$payload = htmlspecialchars($body, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
-http_response_code($code ?: 502);
 header('Content-Type: text/html; charset=utf-8');
 ?>
 <!doctype html>
