@@ -41,7 +41,7 @@ curl -sS 'https://bbb.mesh.net.nz/foodgame/fetch.php' \
 Replace the placeholders privately; never commit or share the credentials. Use a client that supports POST form fields; a GET-only scraper cannot use this credential-safe interface. The upstream request itself still contains the query parameters, which the upstream service or its infrastructure may log. The wrapper returns the upstream response in its HTML, so treat that response as sensitive too.
 
 The target host must be on the existing allowlist. POST targets cannot contain a query string or URL userinfo; parameter values must be scalar form fields.
-The deployment version is exposed in the `X-Fetch-Wrapper-Version` response header and on successful fetch result pages; this revision reports `MESHDEV-148-1`. Check the header even on an error response to verify the deployed revision.
+The deployment version is exposed in the `X-Fetch-Wrapper-Version` response header and on successful fetch result pages; this revision reports `MESHDEV-148-2`. Check the header even on an error response to verify the deployed revision. The response is HTML, not raw JSON; extract and HTML-decode the single `<pre>` element to obtain the upstream body.
 
 ## Token setup
 

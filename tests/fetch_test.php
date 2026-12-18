@@ -67,11 +67,16 @@ check($result['status'] === 200, 'POST should return the upstream status');
 check($result['url'] === $target . '?action=today&key_id=id%2B1&digest=secret%26value', 'POST should encode each upstream parameter');
 check(!str_contains($body, 'secret') && !str_contains($body, 'id+1'), 'POST source should not expose parameters');
 check(str_contains($body, '{&quot;ok&quot;:true}'), 'POST should return the escaped upstream body');
-check(str_contains($body, 'Wrapper version: MESHDEV-148-1'), 'Result should identify the deployed wrapper version');
+check(substr_count($body, '{&quot;ok&quot;:true}') === 1, 'Upstream body should appear exactly once');
+check(preg_match('~<pre>(.*?)</pre>~s', $body, $matches) === 1
+    && json_decode(html_entity_decode($matches[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'), true) === ['ok' => true],
+    'Extracted upstream payload should parse as one JSON document');
+check(str_contains($body, 'Wrapper version: MESHDEV-148-2'), 'Result should identify the deployed wrapper version');
 
 [$result, $body] = request(['method' => 'GET', 'get' => ['url' => $target . '?digest=legacy-secret']]);
 check($result['url'] === $target . '?digest=legacy-secret', 'Legacy GET should preserve the upstream URL');
 check(!str_contains($body, 'legacy-secret'), 'Legacy GET source should not expose its query');
+check(substr_count($body, '{&quot;ok&quot;:true}') === 1, 'Legacy GET should return the upstream body exactly once');
 
 foreach ([
     ['method' => 'POST', 'post' => ['url' => $target . '?digest=secret']],

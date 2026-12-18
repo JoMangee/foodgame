@@ -1,6 +1,6 @@
 <?php
 // fetch.php - HTML wrapper so scraper-based fetchers can read JSON endpoints
-$version = 'MESHDEV-148-1';
+$version = 'MESHDEV-148-2';
 header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Fetch-Wrapper-Version: ' . $version);
@@ -75,7 +75,6 @@ header('Content-Type: text/html; charset=utf-8');
 <p>Wrapper version: <?php echo htmlspecialchars($version, ENT_QUOTES, 'UTF-8'); ?></p>
 <p>Upstream status: <?php echo (int)$code; ?></p>
 <p>Source: <?php echo htmlspecialchars($source, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></p>
-<p><?php echo $payload; ?></p>
 <pre><?php echo $payload; ?></pre>
 </body>
 </html>
